@@ -1,0 +1,176 @@
+<section class="panel">
+
+    <h2>Threshold Engine Analytics</h2>
+
+    <div class="overview-grid">
+
+        <div class="overview-item">
+            <span class="overview-label">
+                Total Events
+            </span>
+
+            <strong>
+                {{ dual_engine_summary.threshold.total_events }}
+            </strong>
+        </div>
+
+
+        <div class="overview-item">
+            <span class="overview-label">
+                Peak Risk
+            </span>
+
+            <strong>
+                {{ "%.1f"|format(
+                    dual_engine_summary.threshold.peak_risk
+                ) }}
+            </strong>
+        </div>
+
+
+        <div class="overview-item">
+            <span class="overview-label">
+                Average Risk
+            </span>
+
+            <strong>
+                {{ "%.1f"|format(
+                    dual_engine_summary.threshold.average_risk
+                ) }}
+            </strong>
+        </div>
+
+
+        <div class="overview-item">
+            <span class="overview-label">
+                Dominant Behavior
+            </span>
+
+            <strong>
+                {{ dual_engine_summary.threshold.dominant_behavior }}
+            </strong>
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="panel">
+
+    <h2>Behavioral Inference AI Engine</h2>
+
+    <div class="overview-grid">
+
+        <div class="overview-item">
+            <span class="overview-label">
+                Total Events
+            </span>
+
+            <strong>
+                {{ dual_engine_summary.behavioral_ai.total_events }}
+            </strong>
+        </div>
+
+
+        <div class="overview-item">
+            <span class="overview-label">
+                Peak Risk
+            </span>
+
+            <strong>
+                {{ "%.1f"|format(
+                    dual_engine_summary.behavioral_ai.peak_risk
+                ) }}
+            </strong>
+        </div>
+
+
+        <div class="overview-item">
+            <span class="overview-label">
+                Average Risk
+            </span>
+
+            <strong>
+                {{ "%.1f"|format(
+                    dual_engine_summary.behavioral_ai.average_risk
+                ) }}
+            </strong>
+        </div>
+
+
+        <div class="overview-item">
+            <span class="overview-label">
+                Dominant Behavior
+            </span>
+
+            <strong>
+                {{ dual_engine_summary.behavioral_ai.dominant_behavior }}
+            </strong>
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="panel">
+
+    <h2>Comparative Research Metrics</h2>
+
+    <div class="overview-grid">
+
+        <div class="overview-item">
+
+            <span class="overview-label">
+                Agreement Rate
+            </span>
+
+            <strong>
+                N/A
+            </strong>
+
+        </div>
+
+
+        <div class="overview-item">
+
+            <span class="overview-label">
+                Disagreement Rate
+            </span>
+
+            <strong>
+                N/A
+            </strong>
+
+        </div>
+
+
+        <div class="overview-item">
+
+            <span class="overview-label">
+                Engine Drift
+            </span>
+
+            <strong>
+                N/A
+            </strong>
+
+        </div>
+
+
+        <div class="overview-item">
+
+            <span class="overview-label">
+                Behavioral Stability
+            </span>
+
+            <strong>
+                N/A
+            </strong>
+
+        </div>
+
+    </div>
+
+</section>

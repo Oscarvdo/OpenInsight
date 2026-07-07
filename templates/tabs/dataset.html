@@ -1,0 +1,118 @@
+<div class="panel">
+
+    <div class="panel-header">
+        <h2>Behavioral Sequence Dataset</h2>
+
+        <p>
+            Temporal behavioral sequences generated from
+            real-time operator monitoring sessions.
+        </p>
+    </div>
+
+    {% if sequence_summaries %}
+
+    <div class="table-container">
+
+        <table class="dataset-table">
+
+            <thead>
+                <tr>
+                    <th>Sequence ID</th>
+                    <th>Label</th>
+                    <th>Window</th>
+                    <th>Samples</th>
+                    <th>Avg Risk</th>
+                    <th>Peak Risk</th>
+                    <th>PERCLOS</th>
+                    <th>Blinks</th>
+                    <th>Microsleeps</th>
+                    <th>Glances</th>
+                    <th>Off-Road</th>
+                    <th>Sustained</th>
+                    <th>Freq/min</th>
+                    <th>Analysis</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+            {% for sequence in sequence_summaries %}
+
+                <tr>
+
+                    <td class="mono">
+                        {{ sequence.sequence_id }}
+                    </td>
+
+                    <td>
+                        <span class="dataset-label
+                            {% if sequence.label == 'FATIGUE' %}
+                                danger
+                            {% elif sequence.label == 'DISTRACTION' %}
+                                warning
+                            {% elif sequence.label == 'YAWN' %}
+                                caution
+                            {% else %}
+                                normal
+                            {% endif %}
+                        ">
+                            {{ sequence.label }}
+                        </span>
+                    </td>
+
+                    <td>{{ sequence.window_seconds }}s</td>
+
+                    <td>{{ sequence.sample_count }}</td>
+
+                    <td>{{ "%.2f"|format(sequence.avg_risk) }}</td>
+
+                    <td>{{ "%.2f"|format(sequence.peak_risk) }}</td>
+
+                    <td>{{ "%.2f"|format(sequence.perclos * 100) }}%</td>
+
+                    <td>{{ sequence.blink_rate }}</td>
+
+                    <td>{{ sequence.microsleeps }}</td>
+
+                    <td>{{ sequence.glance_count }}</td>
+
+                    <td>{{ "%.2f"|format(sequence.off_road_ratio * 100) }}%</td>
+
+                    <td>{{ "%.1f"|format(sequence.sustained_glance_duration) }}s</td>
+
+                    <td>{{ "%.2f"|format(sequence.glance_frequency) }}</td>
+
+                    <td>
+                        <a class="view-button"
+                           href="/sequence/{{ sequence.sequence_id }}"
+                           target="_blank">
+                            View Analysis
+                        </a>
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+
+        <h3>No sequence dataset available yet.</h3>
+
+        <p>
+            Run the monitoring system for at least
+            30–60 seconds to generate temporal sequences.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</div>

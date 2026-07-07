@@ -1,0 +1,422 @@
+<section class="filters">
+
+   <form method="GET">
+    <input type="hidden" name="tab" value="eventReview">
+
+        <div class="filter-group">
+
+            <label>Event Type</label>
+
+            <select name="event_type">
+
+                <option value="">
+                    All Events
+                </option>
+
+                {% for event_type in event_types %}
+
+                <option
+                    value="{{ event_type }}"
+                    {% if selected_event_type == event_type %}
+                        selected
+                    {% endif %}
+                >
+                    {{ event_type }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <div class="filter-group">
+
+            <label>Start Date</label>
+
+            <input
+                type="date"
+                name="start_date"
+                value="{{ start_date if start_date else '' }}"
+            >
+
+        </div>
+
+
+        <div class="filter-group">
+
+            <label>End Date</label>
+
+            <input
+                type="date"
+                name="end_date"
+                value="{{ end_date if end_date else '' }}"
+            >
+
+        </div>
+
+
+        <div class="filter-group">
+
+            <label>View</label>
+
+            <select name="view">
+
+                <option
+                    value="feed"
+                    {% if view == "feed" %}
+                        selected
+                    {% endif %}
+                >
+                    Feed View
+                </option>
+
+                <option
+                    value="grid"
+                    {% if view == "grid" %}
+                        selected
+                    {% endif %}
+                >
+                    Grid View
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <button type="submit">
+            Apply Filters
+        </button>
+
+    </form>
+
+</section>
+
+
+{% if view == "feed" %}
+
+<section class="feed">
+
+    <h2>Operator Activity Feed</h2>
+
+    {% for event in events %}
+
+    <div class="event-card">
+
+        <div class="snapshot-box">
+
+            {% if event.snapshot_file %}
+
+                <img
+                    src="/{{ event.snapshot_file }}"
+                    class="snapshot"
+                >
+
+            {% else %}
+
+                <div class="no-image">
+                    No Snapshot
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="event-content">
+
+            <div class="event-header">
+
+                <span class="event-type">
+                    {{ event.event_type }}
+                </span>
+
+                <span class="risk-level">
+                    {{ event.risk_level or "N/A" }}
+                </span>
+
+                <span class="engine-tag">
+                    {{ event.engine_type or "UNKNOWN ENGINE" }}
+                </span>
+
+            </div>
+
+
+            <h3>
+                {{ event.event_type }} detected
+            </h3>
+
+
+            <p class="description">
+
+                {% if event.explanation %}
+
+                    {{ event.explanation }}
+
+                {% else %}
+
+                    Monitoring event detected.
+
+                {% endif %}
+
+            </p>
+
+
+            <div class="meta">
+
+                <span>
+                    <b>Event ID:</b> {{ event.id }}
+                </span>
+
+                <span>
+                    <b>Time:</b> {{ event.timestamp }}
+                </span>
+
+                <span>
+                    <b>Operator:</b> {{ event.operator_id }}
+                </span>
+
+                <span>
+                    <b>Machine:</b> {{ event.machine_id }}
+                </span>
+
+                <span>
+                    <b>Duration:</b>
+                    {{ "%.2f"|format(event.duration or 0) }}s
+                </span>
+
+                <span>
+                    <b>Risk Score:</b>
+                    {{ "%.1f"|format(event.risk_score or 0) }}
+                </span>
+
+                <span>
+                    <b>Peak Risk:</b>
+                    {{ "%.1f"|format(event.peak_risk_score or 0) }}
+                </span>
+
+            </div>
+
+
+            <div class="actions">
+
+                {% if event.video_file %}
+
+                    <a
+                        class="replay-button"
+                        href="/{{ event.video_file }}"
+                        target="_blank"
+                    >
+                        View Replay
+                    </a>
+
+                {% else %}
+
+                    <span class="path">
+                        No replay available
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="human-review-box">
+
+                <h4>Human Review</h4>
+
+                <label>
+                    Review Status
+                </label>
+
+                <select id="review-status-{{ event.id }}">
+
+                    <option value="">
+                        Select Review
+                    </option>
+
+                    <option value="confirmed">
+                        Confirmed Event
+                    </option>
+
+                    <option value="false_positive">
+                        False Positive
+                    </option>
+
+                    <option value="uncertain">
+                        Uncertain
+                    </option>
+
+                </select>
+
+
+                <label>
+                    Reviewer Comments
+                </label>
+
+                <textarea
+                    id="review-comments-{{ event.id }}"
+                    rows="3"
+                    placeholder="Optional human reviewer notes..."
+                ></textarea>
+
+
+                <button
+                    type="button"
+                    onclick="saveEventReview('{{ event.id }}')"
+                >
+                    Save Review
+                </button>
+
+                <p
+                    id="review-status-message-{{ event.id }}"
+                    class="review-status-message"
+                ></p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</section>
+
+{% else %}
+
+<section class="panel">
+
+    <h2>Operational Event Grid</h2>
+
+    <table>
+
+        <thead>
+
+        <tr>
+            <th>ID</th>
+            <th>Timestamp</th>
+            <th>Operator</th>
+            <th>Machine</th>
+            <th>Engine</th>
+            <th>Event</th>
+            <th>Duration</th>
+            <th>Risk</th>
+            <th>Peak</th>
+            <th>Level</th>
+            <th>Replay</th>
+            <th>Human Review</th>
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        {% for event in events %}
+
+        <tr>
+
+            <td>{{ event.id }}</td>
+
+            <td>{{ event.timestamp }}</td>
+
+            <td>{{ event.operator_id }}</td>
+
+            <td>{{ event.machine_id }}</td>
+
+            <td>{{ event.engine_type or "N/A" }}</td>
+
+            <td>{{ event.event_type }}</td>
+
+            <td>
+                {{ "%.2f"|format(event.duration or 0) }}s
+            </td>
+
+            <td>
+                {{ "%.1f"|format(event.risk_score or 0) }}
+            </td>
+
+            <td>
+                {{ "%.1f"|format(event.peak_risk_score or 0) }}
+            </td>
+
+            <td>
+                {{ event.risk_level or "N/A" }}
+            </td>
+
+            <td>
+
+                {% if event.video_file %}
+
+                    <a
+                        class="replay-link"
+                        href="/{{ event.video_file }}"
+                        target="_blank"
+                    >
+                        Replay
+                    </a>
+
+                {% else %}
+
+                    —
+
+                {% endif %}
+
+            </td>
+
+            <td>
+
+                <select id="review-status-grid-{{ event.id }}">
+
+                    <option value="">
+                        Select
+                    </option>
+
+                    <option value="confirmed">
+                        Confirmed
+                    </option>
+
+                    <option value="false_positive">
+                        False Positive
+                    </option>
+
+                    <option value="uncertain">
+                        Uncertain
+                    </option>
+
+                </select>
+
+                <textarea
+                    id="review-comments-grid-{{ event.id }}"
+                    rows="2"
+                    placeholder="Notes..."
+                ></textarea>
+
+                <button
+                    type="button"
+                    onclick="saveEventReviewGrid('{{ event.id }}')"
+                >
+                    Save
+                </button>
+
+                <p
+                    id="review-status-message-grid-{{ event.id }}"
+                    class="review-status-message"
+                ></p>
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</section>
+
+{% endif %}

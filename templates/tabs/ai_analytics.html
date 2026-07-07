@@ -1,0 +1,730 @@
+<div class="panel">
+
+    <div class="panel-header">
+        <h2>AI Analytics</h2>
+
+        <p>
+            Advanced behavioral intelligence powered by
+            Self-Organizing Maps, temporal trajectories,
+            behavioral drift, transition analytics and
+            predictive event modeling.
+        </p>
+    </div>
+
+    <hr>
+
+    <h3>Behavioral Trajectory Analysis</h3>
+
+    <p>
+        Temporal progression of behavioral states discovered by the
+        Self-Organizing Map.
+    </p>
+
+    <div class="research-grid">
+
+        <div class="research-card">
+            <h3>Total States</h3>
+
+            <div class="research-metric">
+                {{ behavioral_trajectory_summary.total_points }}
+            </div>
+        </div>
+
+        <div class="research-card">
+            <h3>Visited Nodes</h3>
+
+            <div class="research-metric">
+                {{ behavioral_trajectory_summary.unique_nodes }}
+            </div>
+        </div>
+
+        <div class="research-card">
+            <h3>Transitions</h3>
+
+            <div class="research-metric">
+                {{ behavioral_trajectory_summary.transitions }}
+            </div>
+        </div>
+
+    </div>
+
+    <div class="research-grid">
+
+        <div class="research-card">
+            <h3>First State</h3>
+
+            <div class="research-metric">
+                {{ behavioral_trajectory_summary.first_state }}
+            </div>
+        </div>
+
+        <div class="research-card">
+            <h3>Last State</h3>
+
+            <div class="research-metric">
+                {{ behavioral_trajectory_summary.last_state }}
+            </div>
+        </div>
+
+    </div>
+
+    {% if behavioral_trajectory %}
+
+    <table class="dataset-table">
+
+        <thead>
+            <tr>
+                <th>Timestamp</th>
+                <th>Node</th>
+                <th>Behavior</th>
+                <th>Label</th>
+                <th>Sequence ID</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for item in behavioral_trajectory %}
+
+            <tr>
+                <td>{{ item.timestamp_text }}</td>
+                <td>{{ item.node }}</td>
+
+                <td>
+                    <strong>
+                        {{ item.code }}
+                    </strong>
+                </td>
+
+                <td>{{ item.label }}</td>
+                <td>{{ item.sequence_id }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h3>No behavioral trajectory available.</h3>
+
+        <p>
+            Generate SOM mappings first.
+        </p>
+    </div>
+
+    {% endif %}
+
+    <hr>
+
+    <h3>Behavioral Drift Analysis</h3>
+
+    <p>
+        Measures how far the operator behavior moved across the SOM
+        from the initial behavioral state to the latest state.
+    </p>
+
+    <div class="research-grid">
+
+        <div class="research-card">
+            <h3>Start Node</h3>
+
+            <div class="research-metric">
+                {{ behavioral_drift_summary.start_node }}
+            </div>
+        </div>
+
+        <div class="research-card">
+            <h3>End Node</h3>
+
+            <div class="research-metric">
+                {{ behavioral_drift_summary.end_node }}
+            </div>
+        </div>
+
+        <div class="research-card">
+            <h3>Drift Distance</h3>
+
+            <div class="research-metric">
+                {{ "%.2f"|format(
+                    behavioral_drift_summary.distance
+                ) }}
+            </div>
+        </div>
+
+    </div>
+
+    <div class="research-grid">
+
+        <div class="research-card">
+            <h3>Transitions</h3>
+
+            <div class="research-metric">
+                {{ behavioral_drift_summary.transitions }}
+            </div>
+        </div>
+
+        <div class="research-card">
+            <h3>Drift Level</h3>
+
+            <div class="research-metric">
+                {{ behavioral_drift_summary.drift_level }}
+            </div>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <h3>Behavioral Drift Map</h3>
+
+    <p>
+        SOM grid highlighting the nodes visited by the behavioral
+        trajectory.
+    </p>
+
+    <div class="som-map">
+
+        {% for row in behavioral_drift_map %}
+
+        <div class="som-row">
+
+            {% for cell in row %}
+
+            <div
+                class="som-cell"
+                title="Node {{ cell.x }},{{ cell.y }} | Visits {{ cell.visit_count }}"
+                style="
+                    background:
+                        {% if cell.visited %}
+                            #ef4444
+                        {% else %}
+                            #1e293b
+                        {% endif %};
+                "
+            >
+                {% if cell.visited %}
+                    {{ cell.visit_count }}
+                {% endif %}
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <hr>
+
+    <h3>Behavioral Transition Analysis</h3>
+
+    <p>
+        Transition analysis shows how behavioral states move from one
+        condition to another over time.
+    </p>
+
+    <div class="research-grid">
+
+        <div class="research-card">
+            <h3>Total Transitions</h3>
+
+            <div class="research-metric">
+                {{ transition_summary.total_transitions }}
+            </div>
+        </div>
+
+        <div class="research-card">
+            <h3>Dominant Transition</h3>
+
+            <div class="research-metric">
+                {{ transition_summary.dominant_transition }}
+            </div>
+        </div>
+
+        <div class="research-card">
+            <h3>Occurrences</h3>
+
+            <div class="research-metric">
+                {{ transition_summary.dominant_count }}
+            </div>
+        </div>
+
+    </div>
+
+    {% if behavioral_transitions %}
+
+    <table class="dataset-table">
+
+        <thead>
+            <tr>
+                <th>Transition</th>
+                <th>Count</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for item in behavioral_transitions %}
+
+            <tr>
+                <td>{{ item.transition }}</td>
+                <td>{{ item.count }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h3>No behavioral transitions available.</h3>
+
+        <p>
+            More mapped sequences are required to calculate transitions.
+        </p>
+    </div>
+
+    {% endif %}
+
+    <hr>
+
+    <h3>Event Prediction Analysis</h3>
+
+    <p>
+        Behavioral patterns observed before risk events.
+        These windows represent potential predictive indicators
+        of fatigue, distraction and high-risk behavioral states.
+    </p>
+
+    <div class="research-grid">
+
+        <div class="research-card">
+            <h3>Prediction Windows</h3>
+
+            <div class="research-metric">
+                {{ event_prediction_summary.prediction_windows }}
+            </div>
+        </div>
+
+        <div class="research-card">
+            <h3>Most Recent Event</h3>
+
+            <div class="research-metric">
+                {{ event_prediction_summary.most_recent_event }}
+            </div>
+        </div>
+
+        <div class="research-card">
+            <h3>Unique Patterns</h3>
+
+            <div class="research-metric">
+                {{ event_prediction_pattern_summary.unique_patterns }}
+            </div>
+        </div>
+
+    </div>
+
+    <div class="research-grid">
+
+        <div class="research-card">
+            <h3>Dominant Pattern</h3>
+
+            <div class="research-metric">
+                {{ event_prediction_pattern_summary.dominant_pattern }}
+            </div>
+        </div>
+
+        <div class="research-card">
+            <h3>Dominant Count</h3>
+
+            <div class="research-metric">
+                {{ event_prediction_pattern_summary.dominant_count }}
+            </div>
+        </div>
+
+    </div>
+
+    <div class="research-card">
+
+        <h3>Most Recent Behavioral Path</h3>
+
+        <p>
+            {{ event_prediction_summary.most_recent_path }}
+        </p>
+
+    </div>
+
+    <hr>
+
+    <h3>Most Common Pre-Event Patterns</h3>
+
+    {% if event_prediction_patterns %}
+
+    <table class="dataset-table">
+
+        <thead>
+            <tr>
+                <th>Risk Event</th>
+                <th>Most Common Pre-Event Pattern</th>
+                <th>Occurrences</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for pattern in event_prediction_patterns %}
+
+            <tr>
+                <td>{{ pattern.event_label }}</td>
+                <td>{{ pattern.pattern }}</td>
+                <td>{{ pattern.count }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% endif %}
+
+    <hr>
+
+    <h3>Pre-Event Prediction Windows</h3>
+
+    {% if event_prediction_windows %}
+
+    <table class="dataset-table">
+
+        <thead>
+            <tr>
+                <th>Event Time</th>
+                <th>Event</th>
+                <th>Node</th>
+                <th>Previous Nodes</th>
+                <th>Previous Labels</th>
+                <th>Behavior Codes</th>
+                <th>Window Size</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for window in event_prediction_windows %}
+
+            <tr>
+                <td>{{ window.event_timestamp }}</td>
+                <td>{{ window.event_label }}</td>
+                <td>{{ window.event_node }}</td>
+                <td>{{ window.previous_path }}</td>
+                <td>{{ window.previous_labels }}</td>
+                <td>{{ window.previous_codes }}</td>
+                <td>{{ window.window_size }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h3>No prediction windows available yet.</h3>
+
+        <p>
+            More temporal sequences are required before risk events
+            to identify predictive behavioral patterns.
+        </p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<hr>
+
+<h3>Behavioral Forecasting</h3>
+
+<p>
+    Predictive behavioral analytics based on Self-Organizing Map
+    transition frequencies. This module estimates the most likely
+    future behavioral state, expected behavioral path and
+    probability of escalation toward high-risk behavioral regions.
+</p>
+
+{% if behavioral_forecasting_summary.available %}
+
+<div class="research-grid">
+
+    <div class="research-card">
+
+        <h3>Current SOM Node</h3>
+
+        <div class="research-metric">
+            {{ behavioral_forecasting_summary.current_node }}
+        </div>
+
+    </div>
+
+    <div class="research-card">
+
+        <h3>Predicted Next Node</h3>
+
+        <div class="research-metric">
+            {{ behavioral_forecasting_summary.next_prediction.predicted_next_node }}
+        </div>
+
+    </div>
+
+    <div class="research-card">
+
+        <h3>Prediction Confidence</h3>
+
+        <div class="research-metric">
+            {{ behavioral_forecasting_summary.next_prediction.confidence }}%
+        </div>
+
+    </div>
+
+    <div class="research-card">
+
+        <h3>Risk Escalation Probability</h3>
+
+        <div class="research-metric">
+            {{ behavioral_forecasting_summary.risk_prediction.risk_escalation_probability }}%
+        </div>
+
+    </div>
+
+</div>
+
+<div class="research-card">
+
+    <h3>Most Likely Behavioral Path</h3>
+
+    <p>
+
+        {% for node in behavioral_forecasting_summary.path_prediction.predicted_path %}
+
+            {{ node }}
+
+            {% if not loop.last %}
+                →
+            {% endif %}
+
+        {% endfor %}
+
+    </p>
+
+</div>
+
+<div class="research-card">
+
+    <h3>High-Risk SOM Nodes</h3>
+
+    <p>
+
+        {% for node in behavioral_forecasting_summary.high_risk_nodes %}
+
+            {{ node }}
+
+            {% if not loop.last %}
+                ,
+            {% endif %}
+
+        {% endfor %}
+
+    </p>
+
+</div>
+
+{% else %}
+
+<div class="empty-state">
+
+    <h3>Behavioral Forecasting Unavailable</h3>
+
+    <p>
+        Additional SOM transitions are required before
+        behavioral forecasting can be calculated.
+    </p>
+
+</div>
+
+{% endif %}
+
+<hr>
+
+<h3>Explainable SOM Regions</h3>
+
+<p>
+    Explainable AI interpretation of discovered SOM behavioral regions.
+    This section explains why specific SOM nodes are associated with
+    fatigue, distraction, or high-risk behavior.
+</p>
+
+{% if som_explanation_summary.available %}
+
+<div class="research-grid">
+
+    <div class="research-card">
+
+        <h3>Explained Regions</h3>
+
+        <div class="research-metric">
+            {{ som_explanation_summary.total_explained_regions }}
+        </div>
+
+    </div>
+
+</div>
+
+<table class="dataset-table">
+
+    <thead>
+        <tr>
+            <th>SOM Node</th>
+            <th>Dominant Behavior</th>
+            <th>Average Risk</th>
+            <th>Explanation</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for explanation in som_explanation_summary.explanations %}
+
+        <tr>
+            <td>{{ explanation.node }}</td>
+            <td>{{ explanation.dominant_event }}</td>
+            <td>{{ explanation.avg_risk }}</td>
+            <td>
+                <ul>
+                    {% for reason in explanation.explanations %}
+                    <li>{{ reason }}</li>
+                    {% endfor %}
+                </ul>
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+{% else %}
+
+<div class="empty-state">
+
+    <h3>No SOM explanations available yet.</h3>
+
+    <p>
+        Train and map SOM sequences first to generate explainable
+        behavioral region interpretations.
+    </p>
+
+</div>
+
+{% endif %}
+
+<hr>
+
+<h3>Explainable Event Analysis</h3>
+
+<p>
+    Explainable AI interpretation of recent detected events.
+    This section explains why each fatigue, distraction, yawn,
+    or no-face event was generated.
+</p>
+
+{% if event_explanation_summary.available %}
+
+<table class="dataset-table">
+
+    <thead>
+        <tr>
+            <th>Event Type</th>
+            <th>Risk Score</th>
+            <th>Explanation</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for explanation in event_explanation_summary.explanations %}
+
+        <tr>
+            <td>{{ explanation.event_type }}</td>
+            <td>{{ explanation.risk_score }}</td>
+            <td>
+                <ul>
+                    {% for reason in explanation.reasons %}
+                    <li>{{ reason }}</li>
+                    {% endfor %}
+                </ul>
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+{% else %}
+
+<div class="empty-state">
+    <h3>No event explanations available yet.</h3>
+
+    <p>
+        Generate monitoring events first to produce explainable
+        event-level interpretations.
+    </p>
+</div>
+
+{% endif %}
+
+<hr>
+
+<h3>Behavioral Narrative Engine</h3>
+
+<p>
+    Automatically generated explanation of operator behavioral evolution
+    across the SOM behavioral space.
+</p>
+
+{% if behavior_narrative_summary.available %}
+
+<div class="research-card">
+
+    <h3>Behavior Narrative</h3>
+
+    <p>
+        {{ behavior_narrative_summary.narrative }}
+    </p>
+
+</div>
+
+{% else %}
+
+<div class="empty-state">
+    <h3>No behavioral narrative available yet.</h3>
+
+    <p>
+        Additional behavioral trajectory, drift, transition, and prediction
+        data is required.
+    </p>
+</div>
+
+{% endif %}

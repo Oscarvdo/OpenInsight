@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Operator Monitoring Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div>
+            <h1>Operator Monitoring Dashboard</h1>
+            <p>Real-time operational fatigue and distraction monitoring</p>
+        </div>
+
+        <button class="badge" onclick="startMonitoring()">
+            LIVE PROTOTYPE
+        </button>
+    </header>
+
+    <nav class="tabs">
+        <button type="button" class="tab-button {% if active_tab == 'overview' %}active{% endif %}" data-tab="overview">
+            Overview
+        </button>
+
+        <button type="button" class="tab-button {% if active_tab == 'liveMonitoring' %}active{% endif %}" data-tab="liveMonitoring">
+            Live Monitoring
+        </button>
+
+        <button type="button" class="tab-button {% if active_tab == 'eventReview' %}active{% endif %}" data-tab="eventReview">
+            Event Review
+        </button>
+
+        <button type="button" class="tab-button {% if active_tab == 'riskTimeline' %}active{% endif %}" data-tab="riskTimeline">
+            Risk Timeline
+        </button>
+
+        <button type="button" class="tab-button {% if active_tab == 'sessionAnalytics' %}active{% endif %}" data-tab="sessionAnalytics">
+            Session Analytics
+        </button>
+
+        <button type="button" class="tab-button {% if active_tab == 'dataset' %}active{% endif %}" data-tab="dataset">
+            Dataset
+        </button>
+
+        <button type="button" class="tab-button {% if active_tab == 'research' %}active{% endif %}" data-tab="research">
+            Research
+        </button>
+
+        <button type="button" class="tab-button {% if active_tab == 'aiAnalytics' %}active{% endif %}" data-tab="aiAnalytics">
+            AI Analytics
+        </button>
+
+        <button type="button" class="tab-button {% if active_tab == 'researchValidation' %}active{% endif %}" data-tab="researchValidation">
+            Research Validation
+        </button>
+    </nav>
+
+    <section id="overview" class="tab-content {% if active_tab == 'overview' %}active{% endif %}">
+        {% include "tabs/overview.html" %}
+    </section>
+
+    <section id="liveMonitoring" class="tab-content {% if active_tab == 'liveMonitoring' %}active{% endif %}">
+        {% include "tabs/live_monitoring.html" %}
+    </section>
+
+    <section id="eventReview" class="tab-content {% if active_tab == 'eventReview' %}active{% endif %}">
+        {% include "tabs/event_review.html" %}
+    </section>
+
+    <section id="riskTimeline" class="tab-content {% if active_tab == 'riskTimeline' %}active{% endif %}">
+        {% include "tabs/risk_timeline.html" %}
+    </section>
+
+    <section id="sessionAnalytics" class="tab-content {% if active_tab == 'sessionAnalytics' %}active{% endif %}">
+        {% include "tabs/session_analytics.html" %}
+    </section>
+
+    <section id="dataset" class="tab-content {% if active_tab == 'dataset' %}active{% endif %}">
+        {% include "tabs/dataset.html" %}
+    </section>
+
+    <section id="research" class="tab-content {% if active_tab == 'research' %}active{% endif %}">
+        {% include "tabs/research.html" %}
+    </section>
+
+    <section id="aiAnalytics" class="tab-content {% if active_tab == 'aiAnalytics' %}active{% endif %}">
+        {% include "tabs/ai_analytics.html" %}
+    </section>
+
+    <section id="researchValidation" class="tab-content {% if active_tab == 'researchValidation' %}active{% endif %}">
+        {% include "tabs/research_validation.html" %}
+    </section>
+
+</div>
+
+<div id="monitoringModal" class="modal">
+    <div class="modal-content">
+        <h2>Monitoring System</h2>
+        <p>Camera system and event detection engine are running.</p>
+
+        <div class="loader"></div>
+
+        <div class="modal-actions">
+            <button onclick="stopMonitoring()">Stop Monitoring</button>
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function activateTab(tabId) {
+    document.querySelectorAll(".tab-button").forEach(button => {
+        button.classList.remove("active");
+    });
+
+    document.querySelectorAll(".tab-content").forEach(content => {
+        content.classList.remove("active");
+    });
+
+    const targetButton = document.querySelector(`[data-tab="${tabId}"]`);
+    const targetContent = document.getElementById(tabId);
+
+    if (targetButton && targetContent) {
+        targetButton.classList.add("active");
+        targetContent.classList.add("active");
+    }
+}
+
+document.querySelectorAll(".tab-button").forEach(button => {
+    button.addEventListener("click", function () {
+        const tabId = this.dataset.tab;
+
+        const url = new URL(window.location);
+        url.searchParams.set("tab", tabId);
+
+        window.history.pushState({}, "", url);
+
+        activateTab(tabId);
+    });
+});
+
+function startMonitoring() {
+    document.getElementById("monitoringModal").style.display = "flex";
+    fetch("/start-monitoring");
+}
+
+function stopMonitoring() {
+    fetch("/stop-monitoring")
+        .then(() => {
+            closeModal();
+        });
+}
+
+function closeModal() {
+    document.getElementById("monitoringModal").style.display = "none";
+}
+
+function exportTrainingDataset() {
+    const status = document.getElementById("exportStatus");
+
+    if (status) {
+        status.innerText = "Exporting training dataset...";
+    }
+
+    fetch("/export-training-dataset")
+        .then(response => response.text())
+        .then(message => {
+            if (status) {
+                status.innerText = message;
+            }
+        })
+        .catch(() => {
+            if (status) {
+                status.innerText = "Export failed.";
+            }
+        });
+}
+
+function exportSOMVectors() {
+    const status = document.getElementById("somExportStatus");
+
+    if (status) {
+        status.innerText = "Exporting SOM feature vectors...";
+    }
+
+    fetch("/export-som-vectors")
+        .then(response => response.text())
+        .then(message => {
+            if (status) {
+                status.innerText = message;
+            }
+        })
+        .catch(() => {
+            if (status) {
+                status.innerText = "SOM export failed.";
+            }
+        });
+}
+
+function trainSOMModel() {
+    const status = document.getElementById("somTrainStatus");
+
+    if (status) {
+        status.innerText = "Training SOM model...";
+    }
+
+    fetch("/train-som-model")
+        .then(response => response.text())
+        .then(message => {
+            if (status) {
+                status.innerText = message;
+            }
+        })
+        .catch(() => {
+            if (status) {
+                status.innerText = "SOM training failed.";
+            }
+        });
+}
+
+function mapSOMSequences() {
+    const status = document.getElementById("somMappingStatus");
+
+    if (status) {
+        status.innerText = "Mapping SOM sequences...";
+    }
+
+    fetch("/map-som-sequences")
+        .then(response => response.text())
+        .then(message => {
+            if (status) {
+                status.innerText = message;
+            }
+        })
+        .catch(() => {
+            if (status) {
+                status.innerText = "SOM sequence mapping failed.";
+            }
+        });
+}
+
+function saveEventReview(eventId) {
+    const reviewStatus = document.getElementById(
+        `review-status-${eventId}`
+    ).value;
+
+    const comments = document.getElementById(
+        `review-comments-${eventId}`
+    ).value;
+
+    const statusMessage = document.getElementById(
+        `review-status-message-${eventId}`
+    );
+
+    if (!reviewStatus) {
+        statusMessage.innerText = "Please select a review status.";
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("event_id", eventId);
+    formData.append("review_status", reviewStatus);
+    formData.append("comments", comments);
+
+    fetch(
+        "/save-event-review",
+        {
+            method: "POST",
+            body: formData
+        }
+    )
+    .then(response => response.json())
+    .then(() => {
+        statusMessage.innerText = "Review saved successfully.";
+    })
+    .catch(() => {
+        statusMessage.innerText = "Failed to save review.";
+    });
+}
+
+function saveEventReviewGrid(eventId) {
+    const reviewStatus = document.getElementById(
+        `review-status-grid-${eventId}`
+    ).value;
+
+    const comments = document.getElementById(
+        `review-comments-grid-${eventId}`
+    ).value;
+
+    const statusMessage = document.getElementById(
+        `review-status-message-grid-${eventId}`
+    );
+
+    if (!reviewStatus) {
+        statusMessage.innerText = "Select a review.";
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("event_id", eventId);
+    formData.append("review_status", reviewStatus);
+    formData.append("comments", comments);
+
+    fetch(
+        "/save-event-review",
+        {
+            method: "POST",
+            body: formData
+        }
+    )
+    .then(response => response.json())
+    .then(() => {
+        statusMessage.innerText = "Saved.";
+    })
+    .catch(() => {
+        statusMessage.innerText = "Error.";
+    });
+}
+
+function trainKMeansModel() {
+    const status = document.getElementById("kmeansTrainStatus");
+
+    if (status) {
+        status.innerText = "Training K-Means model...";
+    }
+
+    fetch("/train-kmeans-model")
+        .then(response => response.text())
+        .then(message => {
+            if (status) {
+                status.innerText = message;
+            }
+        })
+        .catch(() => {
+            if (status) {
+                status.innerText = "K-Means training failed.";
+            }
+        });
+}
+
+function mapKMeansSequences() {
+    const status = document.getElementById("kmeansMappingStatus");
+
+    if (status) {
+        status.innerText = "Mapping K-Means sequences...";
+    }
+
+    fetch("/map-kmeans-sequences")
+        .then(response => response.text())
+        .then(message => {
+            if (status) {
+                status.innerText = message;
+            }
+        })
+        .catch(() => {
+            if (status) {
+                status.innerText = "K-Means sequence mapping failed.";
+            }
+        });
+}
+</script>
+
+</body>
+</html>

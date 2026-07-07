@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sequence Analysis</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div>
+            <h1>Sequence Analysis</h1>
+            <p>{{ chart_data.sequence_id }}</p>
+        </div>
+
+        <a class="badge" href="/?tab=dataset">
+            BACK TO DATASET
+        </a>
+    </header>
+
+    <section class="cards">
+
+        <div class="card">
+            <span>Sequence Label</span>
+            <strong>{{ chart_data.label }}</strong>
+        </div>
+
+        <div class="card">
+            <span>PERCLOS</span>
+            <strong>{{ "%.2f"|format(chart_data.perclos * 100) }}%</strong>
+        </div>
+
+        <div class="card">
+            <span>Blink Count</span>
+            <strong>{{ chart_data.blink_rate }}</strong>
+        </div>
+
+        <div class="card">
+            <span>Microsleeps</span>
+            <strong>{{ chart_data.microsleeps }}</strong>
+        </div>
+
+        <div class="card">
+            <span>Glance Count</span>
+            <strong>{{ chart_data.glance_count }}</strong>
+        </div>
+
+        <div class="card">
+            <span>Off-Road Ratio</span>
+            <strong>{{ "%.2f"|format(chart_data.off_road_ratio * 100) }}%</strong>
+        </div>
+
+        <div class="card">
+            <span>Sustained Glance</span>
+            <strong>{{ "%.1f"|format(chart_data.sustained_glance_duration) }}s</strong>
+        </div>
+
+        <div class="card">
+            <span>Glance Frequency</span>
+            <strong>{{ "%.2f"|format(chart_data.glance_frequency) }}/min</strong>
+        </div>
+
+    </section>
+
+    <section class="panel">
+        <h2>Risk Score Evolution</h2>
+        <canvas id="riskChart"></canvas>
+    </section>
+
+    <section class="panel">
+        <h2>EAR Evolution</h2>
+        <canvas id="earChart"></canvas>
+    </section>
+
+    <section class="panel">
+        <h2>MAR Evolution</h2>
+        <canvas id="marChart"></canvas>
+    </section>
+
+</div>
+
+<script>
+const timestamps = {{ chart_data.timestamps | tojson }};
+const riskScore = {{ chart_data.risk_score | tojson }};
+const ear = {{ chart_data.ear | tojson }};
+const mar = {{ chart_data.mar | tojson }};
+
+function buildLineChart(canvasId, label, data) {
+    new Chart(document.getElementById(canvasId), {
+        type: "line",
+        data: {
+            labels: timestamps,
+            datasets: [{
+                label: label,
+                data: data,
+                tension: 0.35
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "#f3f4f6"
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        color: "#94a3b8"
+                    },
+                    grid: {
+                        color: "rgba(148, 163, 184, 0.12)"
+                    }
+                },
+                y: {
+                    ticks: {
+                        color: "#94a3b8"
+                    },
+                    grid: {
+                        color: "rgba(148, 163, 184, 0.12)"
+                    }
+                }
+            }
+        }
+    });
+}
+
+buildLineChart("riskChart", "Risk Score", riskScore);
+buildLineChart("earChart", "EAR", ear);
+buildLineChart("marChart", "MAR", mar);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,68 @@
+<section class="panel">
+
+    <h2>Risk Timeline</h2>
+
+    <canvas id="riskChart"></canvas>
+
+</section>
+
+<script>
+const riskLabels = [
+    {% for item in risk_history %}
+        "{{ item.timestamp }}",
+    {% endfor %}
+];
+
+const riskData = [
+    {% for item in risk_history %}
+        {{ item.risk_score or 0 }},
+    {% endfor %}
+];
+
+const ctx = document.getElementById("riskChart");
+
+if (ctx) {
+    new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: riskLabels,
+            datasets: [{
+                label: "Risk Score",
+                data: riskData,
+                tension: 0.35
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "#e5e7eb"
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        color: "#94a3b8",
+                        maxTicksLimit: 8
+                    },
+                    grid: {
+                        color: "#1e293b"
+                    }
+                },
+                y: {
+                    min: 0,
+                    max: 100,
+                    ticks: {
+                        color: "#94a3b8"
+                    },
+                    grid: {
+                        color: "#1e293b"
+                    }
+                }
+            }
+        }
+    });
+}
+</script>

@@ -1,0 +1,584 @@
+
+<div class="panel">
+
+    <div class="panel-header">
+        <h2>Research Validation</h2>
+
+        <p>
+            Quantitative validation of the unsupervised behavioral
+            intelligence layer, including SOM internal validation,
+            cluster quality metrics, behavioral coherence and comparison
+            against K-Means.
+        </p>
+    </div>
+
+    <hr>
+
+    <!-- ========================= -->
+    <!-- VALIDATION PIPELINE -->
+    <!-- ========================= -->
+
+    <h3>Validation Pipeline</h3>
+
+    <p>
+        Execute the validation workflow after exporting behavioral feature
+        vectors. K-Means is trained as a baseline model using the same SOM
+        feature vector dataset.
+    </p>
+
+    <div class="research-actions">
+
+        <button class="live-button start"
+                onclick="exportSOMVectors()">
+            Export SOM Vectors
+        </button>
+
+        <button class="live-button start"
+                onclick="trainSOMModel()">
+            Train SOM Model
+        </button>
+
+        <button class="live-button start"
+                onclick="mapSOMSequences()">
+            Map SOM Sequences
+        </button>
+
+        <button class="live-button start"
+                onclick="trainKMeansModel()">
+            Train K-Means Model
+        </button>
+
+        <button class="live-button start"
+                onclick="mapKMeansSequences()">
+            Map K-Means Sequences
+        </button>
+
+    </div>
+
+    <p id="somExportStatus"></p>
+    <p id="somTrainStatus"></p>
+    <p id="somMappingStatus"></p>
+    <p id="kmeansTrainStatus"></p>
+    <p id="kmeansMappingStatus"></p>
+
+    <hr>
+
+    <!-- ========================= -->
+    <!-- SOM INTERNAL VALIDATION -->
+    <!-- ========================= -->
+
+    <h3>SOM Internal Validation</h3>
+
+    <div class="research-grid">
+
+        <div class="research-card">
+            <h3>Quantization Error</h3>
+
+            <div class="research-metric">
+                {% if som_validation_summary.quantization_error is not none %}
+                    {{ som_validation_summary.quantization_error }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+
+            <p>
+                Lower values indicate better representation of behavioral
+                feature vectors by the SOM.
+            </p>
+        </div>
+
+        <div class="research-card">
+            <h3>Topographic Error</h3>
+
+            <div class="research-metric">
+                {% if som_validation_summary.topographic_error is not none %}
+                    {{ som_validation_summary.topographic_error }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+
+            <p>
+                Lower values indicate better preservation of neighborhood
+                relationships in the map.
+            </p>
+        </div>
+
+        <div class="research-card">
+            <h3>Total Vectors</h3>
+
+            <div class="research-metric">
+                {{ som_validation_summary.total_vectors }}
+            </div>
+
+            <p>
+                Number of behavioral feature vectors used for validation.
+            </p>
+        </div>
+
+        <div class="research-card">
+            <h3>Used SOM Nodes</h3>
+
+            <div class="research-metric">
+                {{ som_validation_summary.used_nodes }}
+            </div>
+
+            <p>
+                Number of map regions activated by behavioral samples.
+            </p>
+        </div>
+
+        <div class="research-card">
+            <h3>Total SOM Nodes</h3>
+
+            <div class="research-metric">
+                {% if som_validation_summary.total_nodes is defined %}
+                    {{ som_validation_summary.total_nodes }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+
+            <p>
+                Total number of nodes available in the SOM grid.
+            </p>
+        </div>
+
+        <div class="research-card">
+            <h3>Occupancy Ratio</h3>
+
+            <div class="research-metric">
+                {% if som_validation_summary.occupancy_percentage is defined and som_validation_summary.occupancy_percentage is not none %}
+                    {{ som_validation_summary.occupancy_percentage }}%
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+
+            <p>
+                Percentage of SOM nodes activated by behavioral samples.
+            </p>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <!-- ========================= -->
+    <!-- CLUSTER QUALITY METRICS -->
+    <!-- ========================= -->
+
+    <h3>Cluster Quality Metrics</h3>
+
+    <div class="research-grid">
+
+        <div class="research-card">
+            <h3>Silhouette Score</h3>
+
+            <div class="research-metric">
+                {% if cluster_quality_summary.silhouette_score is not none %}
+                    {{ cluster_quality_summary.silhouette_score }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+
+            <p>
+                Higher values indicate better separation between behavioral
+                regions.
+            </p>
+        </div>
+
+        <div class="research-card">
+            <h3>Davies-Bouldin Index</h3>
+
+            <div class="research-metric">
+                {% if cluster_quality_summary.davies_bouldin_index is not none %}
+                    {{ cluster_quality_summary.davies_bouldin_index }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+
+            <p>
+                Lower values indicate better compactness and separation.
+            </p>
+        </div>
+
+        <div class="research-card">
+            <h3>Calinski-Harabasz Index</h3>
+
+            <div class="research-metric">
+                {% if cluster_quality_summary.calinski_harabasz_index is not none %}
+                    {{ cluster_quality_summary.calinski_harabasz_index }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+
+            <p>
+                Higher values indicate better defined behavioral clusters.
+            </p>
+        </div>
+
+        <div class="research-card">
+            <h3>SOM Clusters</h3>
+
+            <div class="research-metric">
+                {{ cluster_quality_summary.clusters }}
+            </div>
+
+            <p>
+                Number of active SOM-based behavioral groups.
+            </p>
+        </div>
+
+        <div class="research-card">
+            <h3>Total Samples</h3>
+
+            <div class="research-metric">
+                {% if cluster_quality_summary.samples is defined %}
+                    {{ cluster_quality_summary.samples }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+
+            <p>
+                Number of samples used for cluster quality validation.
+            </p>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <!-- ========================= -->
+    <!-- K-MEANS BASELINE -->
+    <!-- ========================= -->
+
+    <h3>K-Means Baseline Validation</h3>
+
+    <div class="research-grid">
+
+        <div class="research-card">
+            <h3>K-Means Clusters</h3>
+
+            <div class="research-metric">
+                {{ som_vs_kmeans_summary.kmeans.n_clusters }}
+            </div>
+
+            <p>
+                Number of clusters used by the K-Means baseline model.
+            </p>
+        </div>
+
+        <div class="research-card">
+            <h3>K-Means Samples</h3>
+
+            <div class="research-metric">
+                {% if som_vs_kmeans_summary.kmeans.samples is defined %}
+                    {{ som_vs_kmeans_summary.kmeans.samples }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+
+            <p>
+                Number of behavioral vectors used by K-Means.
+            </p>
+        </div>
+
+        <div class="research-card">
+            <h3>K-Means Silhouette</h3>
+
+            <div class="research-metric">
+                {% if som_vs_kmeans_summary.kmeans.silhouette_score is not none %}
+                    {{ som_vs_kmeans_summary.kmeans.silhouette_score }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+
+            <p>
+                Baseline cluster separation and cohesion.
+            </p>
+        </div>
+
+        <div class="research-card">
+            <h3>K-Means DBI</h3>
+
+            <div class="research-metric">
+                {% if som_vs_kmeans_summary.kmeans.davies_bouldin_index is not none %}
+                    {{ som_vs_kmeans_summary.kmeans.davies_bouldin_index }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+
+            <p>
+                Lower values indicate better baseline cluster separation.
+            </p>
+        </div>
+
+        <div class="research-card">
+            <h3>K-Means CH Index</h3>
+
+            <div class="research-metric">
+                {% if som_vs_kmeans_summary.kmeans.calinski_harabasz_index is not none %}
+                    {{ som_vs_kmeans_summary.kmeans.calinski_harabasz_index }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </div>
+
+            <p>
+                Higher values indicate stronger baseline cluster definition.
+            </p>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <!-- ========================= -->
+    <!-- SOM VS K-MEANS COMPARISON -->
+    <!-- ========================= -->
+
+    <h3>SOM vs K-Means Comparison</h3>
+
+    <table class="dataset-table">
+        <thead>
+            <tr>
+                <th>Metric</th>
+                <th>SOM</th>
+                <th>K-Means</th>
+                <th>Preferred Direction</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <tr>
+                <td>Clusters</td>
+                <td>{{ cluster_quality_summary.clusters }}</td>
+                <td>{{ som_vs_kmeans_summary.kmeans.n_clusters }}</td>
+                <td>Context-dependent</td>
+            </tr>
+
+            <tr>
+                <td>Silhouette Score</td>
+                <td>
+                    {% if cluster_quality_summary.silhouette_score is not none %}
+                        {{ cluster_quality_summary.silhouette_score }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+                <td>
+                    {% if som_vs_kmeans_summary.kmeans.silhouette_score is not none %}
+                        {{ som_vs_kmeans_summary.kmeans.silhouette_score }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+                <td>Higher is better</td>
+            </tr>
+
+            <tr>
+                <td>Davies-Bouldin Index</td>
+                <td>
+                    {% if cluster_quality_summary.davies_bouldin_index is not none %}
+                        {{ cluster_quality_summary.davies_bouldin_index }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+                <td>
+                    {% if som_vs_kmeans_summary.kmeans.davies_bouldin_index is not none %}
+                        {{ som_vs_kmeans_summary.kmeans.davies_bouldin_index }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+                <td>Lower is better</td>
+            </tr>
+
+            <tr>
+                <td>Calinski-Harabasz Index</td>
+                <td>
+                    {% if cluster_quality_summary.calinski_harabasz_index is not none %}
+                        {{ cluster_quality_summary.calinski_harabasz_index }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+                <td>
+                    {% if som_vs_kmeans_summary.kmeans.calinski_harabasz_index is not none %}
+                        {{ som_vs_kmeans_summary.kmeans.calinski_harabasz_index }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+                <td>Higher is better</td>
+            </tr>
+
+        </tbody>
+    </table>
+
+    <p>
+        K-Means is used as a baseline clustering method. However, the SOM
+        provides additional value because it preserves neighborhood
+        relationships, enables spatial interpretation, supports behavioral
+        trajectory analysis and allows the identification of operational
+        risk regions.
+    </p>
+
+    <hr>
+
+    <!-- ========================= -->
+    <!-- SOM BEHAVIORAL COHERENCE -->
+    <!-- ========================= -->
+
+    <h3>Behavioral Coherence by SOM Region</h3>
+
+    {% if som_region_validation_summary.available %}
+
+        <table class="dataset-table">
+            <thead>
+                <tr>
+                    <th>SOM Node</th>
+                    <th>Samples</th>
+                    <th>Avg Risk</th>
+                    <th>Risk Level</th>
+                    <th>Avg PERCLOS</th>
+                    <th>Avg Microsleeps</th>
+                    <th>Avg Blinks</th>
+                    <th>Avg Off-Road Ratio</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for region in som_region_validation_summary.regions %}
+
+                <tr>
+                    <td>({{ region.som_x }}, {{ region.som_y }})</td>
+                    <td>{{ region.samples }}</td>
+                    <td>{{ region.average_risk }}</td>
+                    <td>{{ region.risk_level }}</td>
+                    <td>{{ region.average_perclos }}</td>
+                    <td>{{ region.average_microsleeps }}</td>
+                    <td>{{ region.average_blinks }}</td>
+                    <td>{{ region.average_off_road_ratio }}</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    {% else %}
+
+        <p>
+            {{ som_region_validation_summary.message }}
+        </p>
+
+    {% endif %}
+
+    <p>
+        This validation demonstrates whether SOM regions are not only
+        mathematically distinguishable, but also behaviorally coherent with
+        respect to operational risk indicators.
+    </p>
+
+    <hr>
+
+    <!-- ========================= -->
+    <!-- K-MEANS BEHAVIORAL COHERENCE -->
+    <!-- ========================= -->
+
+    <h3>Behavioral Coherence by K-Means Cluster</h3>
+
+    {% if kmeans_region_validation_summary.available %}
+
+        <table class="dataset-table">
+            <thead>
+                <tr>
+                    <th>K-Means Cluster</th>
+                    <th>Samples</th>
+                    <th>Avg Risk</th>
+                    <th>Risk Level</th>
+                    <th>Avg PERCLOS</th>
+                    <th>Avg Microsleeps</th>
+                    <th>Avg Blinks</th>
+                    <th>Avg Off-Road Ratio</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for cluster in kmeans_region_validation_summary.clusters %}
+
+                <tr>
+                    <td>{{ cluster.cluster_id }}</td>
+                    <td>{{ cluster.samples }}</td>
+                    <td>{{ cluster.average_risk }}</td>
+                    <td>{{ cluster.risk_level }}</td>
+                    <td>{{ cluster.average_perclos }}</td>
+                    <td>{{ cluster.average_microsleeps }}</td>
+                    <td>{{ cluster.average_blinks }}</td>
+                    <td>{{ cluster.average_off_road_ratio }}</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    {% else %}
+
+        <p>
+            {{ kmeans_region_validation_summary.message }}
+        </p>
+
+    {% endif %}
+
+    <p>
+        This section provides a baseline behavioral clustering comparison.
+        Unlike SOM, K-Means assigns samples to clusters without preserving
+        spatial neighborhood relationships or trajectory continuity.
+    </p>
+
+    <hr>
+
+    <!-- ========================= -->
+    <!-- RESEARCH INTERPRETATION -->
+    <!-- ========================= -->
+
+    <h3>Research Interpretation</h3>
+
+    <div class="research-card">
+
+        <p>
+            This validation layer supports the scientific interpretation of
+            the unsupervised behavioral intelligence model. SOM internal
+            metrics evaluate map quality, cluster quality metrics evaluate
+            cohesion and separation, K-Means provides a baseline comparison,
+            and behavioral coherence analysis evaluates whether discovered
+            clusters correspond to operationally meaningful behavioral
+            patterns.
+        </p>
+
+        <p>
+            The objective of this validation is not to prove that SOM is
+            universally superior to K-Means, but to demonstrate that SOM
+            provides a behaviorally meaningful and topologically organized
+            representation suitable for risk-aware operational decision
+            support.
+        </p>
+
+    </div>
+
+</div>

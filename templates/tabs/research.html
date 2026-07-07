@@ -1,0 +1,800 @@
+<div class="panel">
+
+    <div class="panel-header">
+        <h2>Behavioral Intelligence Development</h2>
+
+        <p>
+            Development environment for dataset generation, behavioral feature
+            extraction, SOM training, K-Means baseline modeling and behavioral
+            mapping.
+        </p>
+    </div>
+
+    <div class="research-grid">
+
+        <div class="research-card">
+            <h3>Dataset Status</h3>
+            <div class="research-metric">{{ sequence_summaries|length }}</div>
+            <p>Behavioral sequences collected.</p>
+        </div>
+
+        <div class="research-card">
+            <h3>Monitoring Pipeline</h3>
+            <div class="research-metric">ACTIVE</div>
+            <p>Temporal sequence generation enabled.</p>
+        </div>
+
+        <div class="research-card">
+            <h3>Behavioral Intelligence Layer</h3>
+            <div class="research-metric">ACTIVE</div>
+            <p>SOM and K-Means behavioral models available.</p>
+        </div>
+
+    </div>
+
+    <div class="research-actions">
+
+        <button class="live-button start"
+                onclick="exportTrainingDataset()">
+            Export Training Dataset
+        </button>
+
+        <button class="live-button start"
+                onclick="exportSOMVectors()">
+            Export SOM Vectors
+        </button>
+
+        <button class="live-button start"
+                onclick="trainSOMModel()">
+            Train SOM Model
+        </button>
+
+        <button class="live-button start"
+                onclick="mapSOMSequences()">
+            Map SOM Sequences
+        </button>
+
+        <button class="live-button start"
+                onclick="trainKMeansModel()">
+            Train K-Means Model
+        </button>
+
+        <button class="live-button start"
+                onclick="mapKMeansSequences()">
+            Map K-Means Sequences
+        </button>
+
+        <p id="exportStatus"></p>
+        <p id="somExportStatus"></p>
+        <p id="somTrainStatus"></p>
+        <p id="somMappingStatus"></p>
+        <p id="kmeansTrainStatus"></p>
+        <p id="kmeansMappingStatus"></p>
+
+    </div>
+
+    <hr>
+
+    <h3>Validation Pipeline</h3>
+
+<p>
+    Execute the validation workflow after exporting behavioral feature
+    vectors. K-Means is trained as a baseline model using the same SOM
+    feature vector dataset.
+</p>
+
+<div class="research-actions">
+
+    <button class="live-button start"
+            onclick="exportSOMVectors()">
+        Export SOM Vectors
+    </button>
+
+    <button class="live-button start"
+            onclick="trainSOMModel()">
+        Train SOM Model
+    </button>
+
+    <button class="live-button start"
+            onclick="mapSOMSequences()">
+        Map SOM Sequences
+    </button>
+
+    <button class="live-button start"
+            onclick="trainKMeansModel()">
+        Train K-Means Model
+    </button>
+
+    <button class="live-button start"
+            onclick="mapKMeansSequences()">
+        Map K-Means Sequences
+    </button>
+
+</div>
+
+<p id="somExportStatus"></p>
+<p id="somTrainStatus"></p>
+<p id="somMappingStatus"></p>
+<p id="kmeansTrainStatus"></p>
+<p id="kmeansMappingStatus"></p>
+
+<hr>
+
+    <h3>SOM Mapping Summary</h3>
+
+    <div class="research-grid">
+
+        <div class="research-card">
+            <h3>Mapped Sequences</h3>
+            <div class="research-metric">
+                {{ som_mapping_summary.total_mapped }}
+            </div>
+            <p>Behavioral sequences assigned to SOM nodes.</p>
+        </div>
+
+        <div class="research-card">
+            <h3>Occupied SOM Nodes</h3>
+            <div class="research-metric">
+                {{ som_mapping_summary.occupied_nodes }}
+            </div>
+            <p>Active behavioral regions discovered.</p>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <h3>SOM Behavior Map</h3>
+
+    <p>
+        Interpretable behavioral map showing what each occupied SOM node means.
+    </p>
+
+    <div class="som-map">
+
+        {% for row in som_behavior_map %}
+
+        <div class="som-row">
+
+            {% for cell in row %}
+
+            <div
+                class="som-cell"
+                title="Node {{ cell.x }},{{ cell.y }} | {{ cell.region_label }} | Sequences: {{ cell.sequence_count }} | Avg Risk: {{ '%.2f'|format(cell.avg_risk) }}"
+                style="
+                    background:
+                        {% if cell.region_label == 'EMPTY NODE' %}
+                            #1e293b
+                        {% elif cell.region_label == 'NORMAL BEHAVIOR REGION' %}
+                            #22c55e
+                        {% elif cell.region_label == 'DISTRACTION REGION' %}
+                            #eab308
+                        {% elif cell.region_label == 'ELEVATED RISK REGION' %}
+                            #f97316
+                        {% elif cell.region_label == 'HIGH FATIGUE REGION' %}
+                            #ef4444
+                        {% elif cell.region_label == 'MICROSLEEP / FATIGUE REGION' %}
+                            #7f1d1d
+                        {% else %}
+                            #38bdf8
+                        {% endif %};
+                "
+            >
+                <span>{{ cell.region_code }}</span>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="som-legend">
+        <span>Behavior Codes:</span>
+        <span>N = Normal</span>
+        <span>D = Distraction</span>
+        <span>R = Elevated Risk</span>
+        <span>F = Fatigue</span>
+        <span>M = Microsleep</span>
+        <span>T = Transition</span>
+    </div>
+
+    <hr>
+
+    <h3>SOM Occupancy Map</h3>
+
+    <p>
+        Visual occupancy map showing how behavioral sequences are distributed
+        across the trained Self-Organizing Map.
+    </p>
+
+    <div class="som-map">
+
+        {% for row in som_grid_data %}
+
+        <div class="som-row">
+
+            {% for cell in row %}
+
+            <div
+                class="som-cell"
+                title="Node {{ cell.x }},{{ cell.y }} | Sequences: {{ cell.count }}"
+                style="
+                    opacity: {{ 0.25 + (cell.intensity * 0.75) }};
+                    background:
+                        {% if cell.count == 0 %}
+                            #1e293b
+                        {% elif cell.intensity < 0.25 %}
+                            #22c55e
+                        {% elif cell.intensity < 0.50 %}
+                            #eab308
+                        {% elif cell.intensity < 0.75 %}
+                            #f97316
+                        {% else %}
+                            #ef4444
+                        {% endif %};
+                "
+            >
+                <span>{{ cell.count }}</span>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="som-legend">
+        <span>Low Occupancy</span>
+        <div class="legend-box low"></div>
+        <div class="legend-box medium"></div>
+        <div class="legend-box high"></div>
+        <div class="legend-box critical"></div>
+        <span>High Occupancy</span>
+    </div>
+
+    <hr>
+
+    <h3>SOM Risk Map</h3>
+
+    <p>
+        Component map showing average behavioral risk per SOM node.
+    </p>
+
+    <div class="som-map">
+
+        {% for row in som_risk_map %}
+
+        <div class="som-row">
+
+            {% for cell in row %}
+
+            <div
+                class="som-cell"
+                title="Node {{ cell.x }},{{ cell.y }} | Avg Risk: {{ '%.2f'|format(cell.avg_risk) }} | Sequences: {{ cell.sequence_count }}"
+                style="
+                    opacity: {{ 0.25 + (cell.intensity * 0.75) }};
+                    background:
+                        {% if cell.sequence_count == 0 %}
+                            #1e293b
+                        {% elif cell.intensity < 0.25 %}
+                            #22c55e
+                        {% elif cell.intensity < 0.50 %}
+                            #eab308
+                        {% elif cell.intensity < 0.75 %}
+                            #f97316
+                        {% else %}
+                            #ef4444
+                        {% endif %};
+                "
+            >
+                <span>{{ "%.1f"|format(cell.avg_risk) }}</span>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="som-legend">
+        <span>Low Risk</span>
+        <div class="legend-box low"></div>
+        <div class="legend-box medium"></div>
+        <div class="legend-box high"></div>
+        <div class="legend-box critical"></div>
+        <span>High Risk</span>
+    </div>
+
+    <hr>
+
+    <h3>SOM Occupancy Table</h3>
+
+    <table class="dataset-table">
+        <tbody>
+            {% for row in som_heatmap %}
+            <tr>
+                {% for cell in row %}
+                <td style="text-align:center; font-weight:bold;">
+                    {{ cell }}
+                </td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <hr>
+
+    <h3>SOM Region Characterization</h3>
+
+    {% if som_region_summary %}
+
+    <table class="dataset-table">
+
+        <thead>
+            <tr>
+                <th>Node</th>
+                <th>Region Meaning</th>
+                <th>Sequences</th>
+                <th>Avg Risk</th>
+                <th>Avg PERCLOS</th>
+                <th>Avg Blinks</th>
+                <th>Microsleeps</th>
+                <th>Glances</th>
+                <th>Off-Road</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for region in som_region_summary %}
+
+            <tr>
+                <td>{{ region.node }}</td>
+                <td><strong>{{ region.region_label }}</strong></td>
+                <td>{{ region.sequence_count }}</td>
+                <td>{{ "%.2f"|format(region.avg_risk) }}</td>
+                <td>{{ "%.2f"|format(region.avg_perclos * 100) }}%</td>
+                <td>{{ "%.2f"|format(region.avg_blinks) }}</td>
+                <td>{{ "%.2f"|format(region.avg_microsleeps) }}</td>
+                <td>{{ "%.2f"|format(region.avg_glances) }}</td>
+                <td>{{ "%.2f"|format(region.avg_off_road * 100) }}%</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h3>No SOM region summary available yet.</h3>
+        <p>
+            Export SOM vectors, train the SOM model,
+            and map SOM sequences to generate region characterization.
+        </p>
+    </div>
+
+    {% endif %}
+
+    <hr>
+
+    <h3>Behavioral Trajectory Analysis</h3>
+
+    <p>
+        Temporal progression of behavioral states discovered by the
+        Self-Organizing Map.
+    </p>
+
+    <div class="research-grid">
+
+        <div class="research-card">
+            <h3>Total States</h3>
+            <div class="research-metric">
+                {{ behavioral_trajectory_summary.total_points }}
+            </div>
+        </div>
+
+        <div class="research-card">
+            <h3>Visited Nodes</h3>
+            <div class="research-metric">
+                {{ behavioral_trajectory_summary.unique_nodes }}
+            </div>
+        </div>
+
+        <div class="research-card">
+            <h3>Transitions</h3>
+            <div class="research-metric">
+                {{ behavioral_trajectory_summary.transitions }}
+            </div>
+        </div>
+
+    </div>
+
+    <div class="research-grid">
+
+        <div class="research-card">
+            <h3>First State</h3>
+            <div class="research-metric">
+                {{ behavioral_trajectory_summary.first_state }}
+            </div>
+        </div>
+
+        <div class="research-card">
+            <h3>Last State</h3>
+            <div class="research-metric">
+                {{ behavioral_trajectory_summary.last_state }}
+            </div>
+        </div>
+
+    </div>
+
+    {% if behavioral_trajectory %}
+
+    <table class="dataset-table">
+
+        <thead>
+            <tr>
+                <th>Timestamp</th>
+                <th>Node</th>
+                <th>Behavior</th>
+                <th>Label</th>
+                <th>Sequence ID</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for item in behavioral_trajectory %}
+
+            <tr>
+                <td>{{ item.timestamp_text }}</td>
+                <td>{{ item.node }}</td>
+                <td><strong>{{ item.code }}</strong></td>
+                <td>{{ item.label }}</td>
+                <td>{{ item.sequence_id }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h3>No behavioral trajectory available.</h3>
+        <p>Generate SOM mappings first.</p>
+    </div>
+
+    {% endif %}
+
+    <hr>
+
+    <h3>Behavioral Drift Analysis</h3>
+
+    <div class="research-grid">
+
+        <div class="research-card">
+            <h3>Start Node</h3>
+            <div class="research-metric">
+                {{ behavioral_drift_summary.start_node }}
+            </div>
+        </div>
+
+        <div class="research-card">
+            <h3>End Node</h3>
+            <div class="research-metric">
+                {{ behavioral_drift_summary.end_node }}
+            </div>
+        </div>
+
+        <div class="research-card">
+            <h3>Drift Distance</h3>
+            <div class="research-metric">
+                {{ "%.2f"|format(behavioral_drift_summary.distance) }}
+            </div>
+        </div>
+
+    </div>
+
+    <div class="research-grid">
+
+        <div class="research-card">
+            <h3>Transitions</h3>
+            <div class="research-metric">
+                {{ behavioral_drift_summary.transitions }}
+            </div>
+        </div>
+
+        <div class="research-card">
+            <h3>Drift Level</h3>
+            <div class="research-metric">
+                {{ behavioral_drift_summary.drift_level }}
+            </div>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <h3>Behavioral Drift Map</h3>
+
+    <div class="som-map">
+
+        {% for row in behavioral_drift_map %}
+
+        <div class="som-row">
+
+            {% for cell in row %}
+
+            <div
+                class="som-cell"
+                title="Node {{ cell.x }},{{ cell.y }} | Visits {{ cell.visit_count }}"
+                style="
+                    background:
+                        {% if cell.visited %}
+                            #ef4444
+                        {% else %}
+                            #1e293b
+                        {% endif %};
+                "
+            >
+                {% if cell.visited %}
+                    {{ cell.visit_count }}
+                {% endif %}
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <hr>
+
+    <h3>Behavioral Transition Analysis</h3>
+
+    <div class="research-grid">
+
+        <div class="research-card">
+            <h3>Total Transitions</h3>
+            <div class="research-metric">
+                {{ transition_summary.total_transitions }}
+            </div>
+        </div>
+
+        <div class="research-card">
+            <h3>Dominant Transition</h3>
+            <div class="research-metric">
+                {{ transition_summary.dominant_transition }}
+            </div>
+        </div>
+
+        <div class="research-card">
+            <h3>Occurrences</h3>
+            <div class="research-metric">
+                {{ transition_summary.dominant_count }}
+            </div>
+        </div>
+
+    </div>
+
+    <table class="dataset-table">
+
+        <thead>
+            <tr>
+                <th>Transition</th>
+                <th>Count</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for item in behavioral_transitions %}
+
+            <tr>
+                <td>{{ item.transition }}</td>
+                <td>{{ item.count }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    <hr>
+
+    <h3>Event Prediction Analysis</h3>
+
+    <p>
+        Behavioral patterns observed before risk events.
+        These windows represent potential predictive
+        indicators of fatigue, distraction and high-risk
+        behavioral states.
+    </p>
+
+    <div class="research-grid">
+
+        <div class="research-card">
+
+            <h3>Prediction Windows</h3>
+
+            <div class="research-metric">
+                {{ event_prediction_summary.prediction_windows }}
+            </div>
+
+        </div>
+
+        <div class="research-card">
+
+            <h3>Most Recent Event</h3>
+
+            <div class="research-metric">
+                {{ event_prediction_summary.most_recent_event }}
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="research-card">
+
+        <h3>Most Recent Behavioral Path</h3>
+
+        <p>
+            {{ event_prediction_summary.most_recent_path }}
+        </p>
+
+    </div>
+
+    <table class="dataset-table">
+
+        <thead>
+
+            <tr>
+                <th>Event</th>
+                <th>Node</th>
+                <th>Previous States</th>
+                <th>Previous Labels</th>
+                <th>Behavior Codes</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for window in event_prediction_windows %}
+
+            <tr>
+                <td>{{ window.event_label }}</td>
+                <td>{{ window.event_node }}</td>
+                <td>{{ window.previous_path }}</td>
+                <td>{{ window.previous_labels }}</td>
+                <td>{{ window.previous_codes }}</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    <hr>
+
+    <h3>Research Roadmap</h3>
+
+    <table class="dataset-table">
+
+        <thead>
+            <tr>
+                <th>Stage</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <tr>
+                <td>Real-Time Monitoring</td>
+                <td>✅ Complete</td>
+            </tr>
+
+            <tr>
+                <td>Replay Generation</td>
+                <td>✅ Complete</td>
+            </tr>
+
+            <tr>
+                <td>Temporal Dataset Collection</td>
+                <td>✅ Complete</td>
+            </tr>
+
+            <tr>
+                <td>PERCLOS Feature Extraction</td>
+                <td>✅ Complete</td>
+            </tr>
+
+            <tr>
+                <td>Blink Analytics</td>
+                <td>✅ Complete</td>
+            </tr>
+
+            <tr>
+                <td>Glance Analytics</td>
+                <td>✅ Complete</td>
+            </tr>
+
+            <tr>
+                <td>Behavioral Feature Vector</td>
+                <td>✅ Complete</td>
+            </tr>
+
+            <tr>
+                <td>SOM Feature Vector Export</td>
+                <td>✅ Complete</td>
+            </tr>
+
+            <tr>
+                <td>SOM Model Training</td>
+                <td>✅ Complete</td>
+            </tr>
+
+            <tr>
+                <td>SOM Sequence Mapping</td>
+                <td>✅ Complete</td>
+            </tr>
+
+            <tr>
+                <td>K-Means Baseline Training</td>
+                <td>🟡 In Progress</td>
+            </tr>
+
+            <tr>
+                <td>K-Means Sequence Mapping</td>
+                <td>🟡 In Progress</td>
+            </tr>
+
+            <tr>
+                <td>SOM Behavioral Map</td>
+                <td>✅ Complete</td>
+            </tr>
+
+            <tr>
+                <td>Behavioral Trajectory Analysis</td>
+                <td>✅ Complete</td>
+            </tr>
+
+            <tr>
+                <td>Behavioral Drift Analysis</td>
+                <td>✅ Complete</td>
+            </tr>
+
+            <tr>
+                <td>Event Prediction</td>
+                <td>🟡 In Progress</td>
+            </tr>
+
+            <tr>
+                <td>Research Validation Dashboard</td>
+                <td>🟡 In Progress</td>
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</div>
